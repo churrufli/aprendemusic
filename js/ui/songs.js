@@ -75,7 +75,11 @@ export function renderSongs() {
   const grid = $('song-grid');
   if (!list.length) {
     grid.innerHTML = filter === 'mine'
-      ? '<p class="empty">Aún no has importado canciones. Pulsa «Importar MIDI» para añadir la tuya.</p>'
+      ? `<div class="empty">
+          <p>Aún no has importado canciones.</p>
+          <p>Puedes subir <b>archivos MIDI</b> (.mid) o un <b>.zip</b> con archivos MIDI dentro. Puedes elegir varios a la vez.</p>
+          <button class="primary-btn" onclick="document.getElementById('midi-file').click()">📂 Importar canciones</button>
+        </div>`
       : '<p class="empty">No hay canciones aquí.</p>';
     return;
   }
@@ -144,7 +148,7 @@ function play() {
   startGame(selected, { mode: choice.mode, speed: choice.speed, loop });
 }
 
-// ---------- Importar MIDI ----------
+// ---------- Importar canciones (MIDI sueltos o .zip con MIDI) ----------
 let parsed = null;
 let transpose = 0;
 

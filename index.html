@@ -44,7 +44,7 @@
       <header class="topbar">
         <button class="icon-btn" data-go="home" aria-label="Volver">←</button>
         <h2>Elige una canción</h2>
-        <button class="pill-btn" id="import-btn" title="Puedes elegir varios .mid o un pack .zip">📂 Importar MIDI</button>
+        <button class="pill-btn" id="import-btn" title="Archivos MIDI (.mid) o .zip con archivos MIDI dentro">📂 Importar canciones</button>
       </header>
       <div class="filters" role="tablist">
         <button class="chip active" data-filter="all">Todas</button>
@@ -248,11 +248,11 @@
     </div>
   </div>
 
-  <!-- Importar MIDI -->
+  <!-- Importar canciones (MIDI) -->
   <div class="overlay" id="import-dialog" hidden>
     <div class="card dialog" role="dialog" aria-modal="true" aria-labelledby="imp-title">
       <button class="icon-btn close" data-close aria-label="Cerrar">✕</button>
-      <h3 id="imp-title">Importar canción MIDI</h3>
+      <h3 id="imp-title">Importar canción</h3>
       <p class="muted">La canción se guarda solo en este navegador. No se sube a ningún sitio.</p>
       <label class="field">Nombre<input type="text" id="imp-name" maxlength="60"></label>
       <label class="field">Pista de la melodía<select id="imp-track"></select></label>

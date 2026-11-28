@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // Cambia VERSION cuando publiques cambios para que los dispositivos descarguen la versión nueva.
-const VERSION = 'musiqueo-v1';
+const VERSION = 'musiqueo-v2';
 
 const FILES = [
   './',

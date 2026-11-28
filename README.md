@@ -22,7 +22,7 @@ Aplicación web **educativa, gratuita y de código abierto** para que niños y n
 | 🎓 **Lecciones** | Tres mini lecciones interactivas: teclas blancas y negras, dónde está el Do y qué es una octava. |
 | 🏅 **Progreso** | Estrellas, récords y medallas guardados en el navegador. |
 | ✋ **Formas de tocar** | Pantalla táctil (multitáctil para acordes), teclado del ordenador y piano MIDI por USB. |
-| 📂 **Importar MIDI** | Carga tus propios `.mid` (uno, varios o un pack `.zip`): elige la pista, transpón y simplifica acordes. Se guardan solo en tu navegador. |
+| 📂 **Importar canciones** | Sube archivos MIDI (`.mid`) o archivos `.zip` con MIDI dentro (uno o varios a la vez): elige la pista, transpón y simplifica acordes. Se guardan solo en tu navegador. |
 
 ### Tocar con el teclado del ordenador
 
@@ -114,7 +114,7 @@ Después añade el archivo a `songs/index.json` y a la lista `FILES` de `sw.js`,
 
 ## Packs de canciones MIDI
 
-Para cargar muchas canciones de una vez, en **Elige una canción → Importar MIDI** puedes seleccionar varios `.mid` a la vez o un **`.zip`** con varios `.mid` dentro.
+Para cargar muchas canciones de una vez, en **Elige una canción → Importar canciones** puedes seleccionar varios `.mid` a la vez o uno o varios **`.zip`** con archivos `.mid` dentro.
 
 Opcionalmente, el `.zip` puede incluir un archivo `musiqueo-pack.json` con los datos de cada canción (tienes una plantilla en [`docs/pack-plantilla/`](docs/pack-plantilla/musiqueo-pack.json)):
 
