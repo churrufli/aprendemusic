@@ -1,0 +1,105 @@
+{
+  "id": "lavenders-blue",
+  "title": "Lavender's Blue",
+  "category": "infantiles",
+  "author": "Tradicional inglesa",
+  "beatsPerBar": 3,
+  "tempo": 90,
+  "difficulty": "facil",
+  "icon": "🎵",
+  "license": "Dominio público (melodía); transcripción propia",
+  "source": "Melodía tradicional; transcripción propia simplificada",
+  "info": "Fragmento melódico para practicar.",
+  "notes": [
+    {
+      "p": "C4",
+      "t": 0,
+      "d": 1
+    },
+    {
+      "p": "C4",
+      "t": 1,
+      "d": 1
+    },
+    {
+      "p": "F4",
+      "t": 2,
+      "d": 1
+    },
+    {
+      "p": "F4",
+      "t": 3,
+      "d": 1
+    },
+    {
+      "p": "A4",
+      "t": 4,
+      "d": 1
+    },
+    {
+      "p": "A4",
+      "t": 5,
+      "d": 1
+    },
+    {
+      "p": "G4",
+      "t": 6,
+      "d": 1
+    },
+    {
+      "p": "F4",
+      "t": 7,
+      "d": 1
+    },
+    {
+      "p": "E4",
+      "t": 8,
+      "d": 1
+    },
+    {
+      "p": "C4",
+      "t": 9,
+      "d": 1
+    },
+    {
+      "p": "C4",
+      "t": 10,
+      "d": 1
+    },
+    {
+      "p": "D4",
+      "t": 11,
+      "d": 1
+    },
+    {
+      "p": "E4",
+      "t": 12,
+      "d": 1
+    },
+    {
+      "p": "F4",
+      "t": 13,
+      "d": 1
+    },
+    {
+      "p": "G4",
+      "t": 14,
+      "d": 1
+    },
+    {
+      "p": "A4",
+      "t": 15,
+      "d": 1
+    },
+    {
+      "p": "G4",
+      "t": 16,
+      "d": 1
+    },
+    {
+      "p": "F4",
+      "t": 17,
+      "d": 3
+    }
+  ]
+}

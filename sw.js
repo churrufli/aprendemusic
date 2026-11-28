@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // Cambia VERSION cuando publiques cambios para que los dispositivos descarguen la versión nueva.
-const VERSION = 'musiqueo-v9';
+const VERSION = 'musiqueo-v10';
 
 const FILES = [
   './',
@@ -29,6 +29,14 @@ const FILES = [
   'js/ui/stage.js',
   'js/ui/staff.js',
   'songs/index.json',
+  'songs/clementine.json',
+  'songs/lavenders-blue.json',
+  'songs/o-tannenbaum.json',
+  'songs/auld-lang-syne.json',
+  'songs/yankee-doodle.json',
+  'songs/baa-baa.json',
+  'songs/old-macdonald.json',
+  'songs/amazing-grace.json',
   'songs/noche-paz.json',
   'songs/korobeiniki.json',
   'songs/oh-susanna.json',
