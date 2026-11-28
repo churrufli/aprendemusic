@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // Cambia VERSION cuando publiques cambios para que los dispositivos descarguen la versión nueva.
-const VERSION = 'musiqueo-v8';
+const VERSION = 'musiqueo-v9';
 
 const FILES = [
   './',
@@ -29,6 +29,17 @@ const FILES = [
   'js/ui/stage.js',
   'js/ui/staff.js',
   'songs/index.json',
+  'songs/noche-paz.json',
+  'songs/korobeiniki.json',
+  'songs/oh-susanna.json',
+  'songs/hot-cross-buns.json',
+  'songs/row-row.json',
+  'songs/london-bridge.json',
+  'songs/beethoven-woo59-fur-elise.json',
+  'songs/debussy-l75-clair-de-lune.json',
+  'songs/debussy-l66-arabesque-1.json',
+  'songs/chopin-op28-4-prelude.json',
+  'songs/beethoven-op13-pathetique-2.json',
   'songs/escala-do.json',
   'songs/estrellita.json',
   'songs/corderito.json',
