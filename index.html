@@ -74,6 +74,10 @@
           <span id="oct-label">Octava</span>
           <button class="icon-btn" id="oct-up" aria-label="Subir octava">+</button>
         </div>
+        <label class="instrument-pick" title="Instrumento">
+          <span class="sr-only">Instrumento</span>
+          <select id="instrument-select" aria-label="Instrumento"></select>
+        </label>
         <button class="icon-btn" id="pause-btn" aria-label="Pausa">⏸</button>
       </header>
       <div class="stage-wrap">
@@ -159,6 +163,10 @@
           <span>🔊 Volumen</span>
           <input type="range" min="0" max="1" step="0.05" name="volume">
         </label>
+        <div class="setting column">
+          <span>🎶 Instrumento</span>
+          <div class="instrument-grid" id="instrument-grid"></div>
+        </div>
         <label class="setting switch">
           <span>🔇 Silenciar</span>
           <input type="checkbox" name="muted">

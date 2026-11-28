@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // Cambia VERSION cuando publiques cambios para que los dispositivos descarguen la versión nueva.
-const VERSION = 'musiqueo-v2';
+const VERSION = 'musiqueo-v3';
 
 const FILES = [
   './',
@@ -11,6 +11,7 @@ const FILES = [
   'js/core/audio.js',
   'js/core/game.js',
   'js/core/input.js',
+  'js/core/instruments.js',
   'js/core/library.js',
   'js/core/medals.js',
   'js/core/midi-convert.js',
@@ -18,6 +19,7 @@ const FILES = [
   'js/core/scoring.js',
   'js/core/storage.js',
   'js/core/zip.js',
+  'js/ui/instrument-picker.js',
   'js/ui/lessons.js',
   'js/ui/medals.js',
   'js/ui/play.js',

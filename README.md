@@ -21,6 +21,7 @@ Aplicación web **educativa, gratuita y de código abierto** para que niños y n
 | 🎼 **Aprender música** | Nombres de notas (Do-Re-Mi o C-D-E), pentagrama en clave de sol con la nota actual, resumen final con las notas que más cuestan y un consejo. |
 | 🎓 **Lecciones** | Tres mini lecciones interactivas: teclas blancas y negras, dónde está el Do y qué es una octava. |
 | 🏅 **Progreso** | Estrellas, récords y medallas guardados en el navegador. |
+| 🎶 **12 instrumentos** | Piano, piano brillante, piano eléctrico, piano de juguete, caja de música, clavecín, órgano, marimba, sintetizador, 8 bits, nube (pad) y flauta. Todos sintetizados, así que funcionan sin conexión. Se eligen en Ajustes o en la propia pantalla de juego. |
 | ✋ **Formas de tocar** | Pantalla táctil (multitáctil para acordes), teclado del ordenador y piano MIDI por USB. |
 | 📂 **Importar canciones** | Sube archivos MIDI (`.mid`) o archivos `.zip` con MIDI dentro (uno o varios a la vez): elige la pista, transpón y simplifica acordes. Se guardan solo en tu navegador. |
 
@@ -138,7 +139,8 @@ sw.js                   Service worker: funcionamiento sin conexión
 css/styles.css          Estilos
 js/app.js               Arranque y navegación; conecta la entrada con el sonido
 js/core/                Lógica sin interfaz (probada con tests)
-  audio.js              Piano sintetizado con Web Audio API, metrónomo
+  audio.js              Motor de sonido con Web Audio API, metrónomo
+  instruments.js        Recetas de los instrumentos sintetizados (añadir uno = añadir un objeto)
   input.js              Teclado del ordenador y Web MIDI
   game.js               Reglas de los modos Aprender, Ritmo y Escuchar; bucle de fragmentos
   scoring.js            Ventanas de tiempo, puntos, estrellas y consejos
@@ -165,7 +167,7 @@ tests/                  Tests con node:test
 - Perfiles locales para varios niños en el mismo dispositivo.
 - Minijuegos: Atrapa la nota, Oído musical, Eco musical, Sigue el ritmo, El pentagrama, Detective musical, Memoria musical, Pequeño compositor.
 - Más lecciones: figuras y silencios, clave de fa, intervalos, escalas, acordes, dos manos.
-- Sonido de piano con samples de licencia libre.
+- Sonido de piano con samples de licencia libre (además de los instrumentos sintetizados).
 - Traducciones a otros idiomas.
 - Compatibilidad con MusicXML.
 

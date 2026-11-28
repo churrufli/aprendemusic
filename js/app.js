@@ -9,6 +9,7 @@ import { initPlay, startFree, leavePlay } from './ui/play.js';
 import { initLessons, renderLessonList, LESSONS } from './ui/lessons.js';
 import { initSettings, renderSettings } from './ui/settings.js';
 import { renderMedals } from './ui/medals.js';
+import { initInstrumentPickers } from './ui/instrument-picker.js';
 
 const screens = new Map([...document.querySelectorAll('.screen')].map((s) => [s.dataset.screen, s]));
 let current = 'home';
@@ -74,6 +75,7 @@ async function main() {
   setMuted(settings.muted);
   enableKeyboard();
   initSettings();
+  initInstrumentPickers();
   initPlay();
   initLessons();
   try {

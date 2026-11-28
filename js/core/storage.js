@@ -24,6 +24,7 @@ function write(key, value) {
 // ---------- Ajustes ----------
 export const DEFAULT_SETTINGS = {
   volume: 0.8,
+  instrument: 'piano', // ver js/core/instruments.js
   muted: false,
   noteNames: 'solfege', // 'none' | 'solfege' | 'letters'
   speed: 1, // 0.5 | 0.75 | 1

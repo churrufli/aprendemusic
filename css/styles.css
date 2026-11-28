@@ -246,3 +246,13 @@ h1 { font-size: clamp(2.6rem, 8vw, 4rem); letter-spacing: -1px; color: var(--pri
 
 /* El botón principal de los diálogos siempre visible */
 .dialog .row:last-child { position: sticky; bottom: -22px; background: var(--card); padding: 12px 0 4px; margin-bottom: -4px; }
+
+/* ---------- Instrumentos ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.instrument-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; width: 100%; }
+.instrument-grid button { border: 3px solid var(--line); background: var(--card); border-radius: 16px; padding: 10px 8px; font-weight: 800; text-align: center; min-height: 88px; }
+.instrument-grid button .i-ico { font-size: 1.8rem; display: block; }
+.instrument-grid button small { display: block; font-weight: 600; color: var(--muted); font-size: 0.75rem; line-height: 1.2; margin-top: 2px; }
+.instrument-grid button.active { border-color: var(--primary); background: #eef2ff; }
+.instrument-pick select { height: 48px; border: 0; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); padding: 0 10px; font-weight: 800; max-width: 170px; }
+@media (max-width: 700px) { .instrument-pick select { max-width: 64px; } }

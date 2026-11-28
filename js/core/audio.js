@@ -1,7 +1,8 @@
 // Motor de sonido con Web Audio API.
-// Piano sintetizado (sin samples) para que funcione sin conexión y con muy poca latencia.
+// Instrumentos sintetizados (sin samples) para que funcione sin conexión y con muy poca latencia.
 
 import { midiToFreq } from './music.js';
+import { INSTRUMENTS, findInstrument } from './instruments.js';
 
 let ctx = null;
 let master = null;
@@ -37,64 +38,108 @@ export function setMuted(m) {
   setVolume(volume);
 }
 
+let instrument = INSTRUMENTS[0];
+
+/** Cambia el instrumento (las notas que ya suenan siguen con el anterior). */
+export function setInstrument(id) {
+  instrument = findInstrument(id);
+}
+
 /**
- * Empieza a sonar una nota. velocity 0..1.
- * Cada voz mezcla tres osciladores con una envolvente que decae como una cuerda.
+ * Empieza a sonar una nota con el instrumento actual. velocity 0..1.
+ * La receta del instrumento (osciladores, envolvente, filtro, FM, vibrato) está en instruments.js.
  */
 export function noteOn(midi, velocity = 0.8) {
   if (!ctx) initAudio();
   if (!ctx) return;
   noteOff(midi, 0.03);
+  const ins = instrument;
   const t = ctx.currentTime;
-  const f = midiToFreq(midi);
+  const f = midiToFreq(midi + (ins.transpose || 0));
   const out = ctx.createGain();
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(Math.min(12000, f * (4 + velocity * 8)), t);
-  filter.frequency.exponentialRampToValueAtTime(Math.max(f * 1.5, 300), t + 1.6);
-  filter.Q.value = 0.5;
+  const nodes = [];
 
-  const partials = [
-    { type: 'triangle', mult: 1, gain: 0.6 },
-    { type: 'sine', mult: 2, gain: 0.25 },
-    { type: 'sine', mult: 3, gain: 0.08 },
-  ];
-  const oscs = partials.map((p) => {
+  // Destino de los osciladores: filtro paso bajo opcional
+  let dest = out;
+  if (ins.filter) {
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    const fs = Math.min(16000, f * ins.filter.start * (0.6 + velocity * 0.6));
+    filter.frequency.setValueAtTime(fs, t);
+    filter.frequency.exponentialRampToValueAtTime(Math.min(16000, Math.max(f * ins.filter.end, 200)), t + ins.filter.time);
+    filter.Q.value = ins.filter.q;
+    filter.connect(out);
+    dest = filter;
+  }
+
+  // Vibrato compartido por todos los osciladores
+  let vib = null;
+  if (ins.vibrato) {
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = ins.vibrato.rate;
+    vib = ctx.createGain();
+    vib.gain.setValueAtTime(0, t);
+    vib.gain.linearRampToValueAtTime(ins.vibrato.depth, t + ins.vibrato.delay + 0.2);
+    lfo.connect(vib);
+    lfo.start(t);
+    nodes.push(lfo);
+  }
+
+  // Modulador FM (campanas, piano eléctrico)
+  let fmGain = null;
+  if (ins.fm) {
+    const mod = ctx.createOscillator();
+    mod.frequency.value = f * ins.fm.ratio;
+    fmGain = ctx.createGain();
+    fmGain.gain.setValueAtTime(f * ins.fm.index * (0.5 + velocity * 0.5), t);
+    fmGain.gain.exponentialRampToValueAtTime(Math.max(1, f * 0.05), t + ins.fm.time);
+    mod.connect(fmGain);
+    mod.start(t);
+    nodes.push(mod);
+  }
+
+  ins.partials.forEach((p) => {
     const o = ctx.createOscillator();
     o.type = p.type;
     o.frequency.value = f * p.mult;
-    o.detune.value = (Math.random() - 0.5) * 4;
+    o.detune.value = (p.detune || 0) + (Math.random() - 0.5) * 3;
+    if (vib) vib.connect(o.detune);
+    if (fmGain && p.mult === 1) fmGain.connect(o.frequency);
     const g = ctx.createGain();
     g.gain.value = p.gain;
-    o.connect(g).connect(filter);
+    o.connect(g).connect(dest);
     o.start(t);
-    return o;
+    nodes.push(o);
   });
 
-  // Las notas graves suenan algo más fuerte y duran más, como en un piano real.
-  const level = 0.32 * (0.4 + velocity * 0.6) * (midi < 60 ? 1.15 : 1);
-  const decay = midi < 60 ? 2.6 : midi < 72 ? 1.9 : 1.3;
+  // Envolvente de volumen. Las notas graves de instrumentos percutidos duran algo más.
+  const level = 0.32 * ins.gain * (0.4 + velocity * 0.6);
+  const fade = Number.isFinite(ins.fade) ? ins.fade * (midi < 60 ? 1.35 : midi < 72 ? 1 : 0.7) : Infinity;
   out.gain.setValueAtTime(0.0001, t);
-  out.gain.exponentialRampToValueAtTime(level, t + 0.006);
-  out.gain.exponentialRampToValueAtTime(level * 0.35, t + 0.25);
-  out.gain.exponentialRampToValueAtTime(0.0001, t + decay + 0.25);
-  filter.connect(out).connect(master);
+  out.gain.exponentialRampToValueAtTime(level, t + ins.attack);
+  out.gain.exponentialRampToValueAtTime(Math.max(0.0001, level * ins.sustain), t + ins.attack + ins.decay);
+  if (Number.isFinite(fade)) out.gain.exponentialRampToValueAtTime(0.0001, t + ins.attack + ins.decay + fade);
+  out.connect(master);
 
-  const voice = { oscs, out, end: t + decay + 0.3 };
-  oscs.forEach((o) => o.stop(voice.end));
+  const voice = { nodes, out, release: ins.release };
+  if (Number.isFinite(fade)) {
+    const end = t + ins.attack + ins.decay + fade + 0.05;
+    nodes.forEach((o) => o.stop(end));
+  }
   voices.set(midi, voice);
 }
 
 /** Suelta una nota con un pequeño apagado (release). */
-export function noteOff(midi, release = 0.25) {
+export function noteOff(midi, release) {
   const v = voices.get(midi);
   if (!v || !ctx) return;
   voices.delete(midi);
+  if (release === undefined) release = v.release;
   const t = ctx.currentTime;
   v.out.gain.cancelScheduledValues(t);
   v.out.gain.setValueAtTime(Math.max(v.out.gain.value, 0.0001), t);
   v.out.gain.exponentialRampToValueAtTime(0.0001, t + release);
-  v.oscs.forEach((o) => {
+  v.nodes.forEach((o) => {
     try { o.stop(t + release + 0.05); } catch { /* ya parado */ }
   });
 }
