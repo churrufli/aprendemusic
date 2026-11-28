@@ -1,6 +1,6 @@
 // Pantalla "Elige una canción": tarjetas, ficha de la canción e importación de MIDI.
 
-import { allSongs, DIFFICULTIES, CATEGORIES, songDuration, addImported, removeImported } from '../core/library.js';
+import { allSongs, DIFFICULTIES, CATEGORIES, songDuration, addImported, removeImported, updateImported, matchesSearch } from '../core/library.js';
 import { songProgress, settings, progress, saveProgress } from '../core/storage.js';
 import { MODES } from '../core/game.js';
 import { barCount, keyboardRange, noteToMidi } from '../core/music.js';
@@ -11,16 +11,20 @@ import { startGame } from './play.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let filter = 'all';
+let query = '';
+let manage = false; // modo selección de "Mis canciones"
+const picked = new Set();
 let selected = null;
 let choice = { mode: 'learn', speed: 1 };
 
 export function initSongs() {
   document.querySelectorAll('[data-filter]').forEach((b) =>
     b.addEventListener('click', () => {
-      filter = b.dataset.filter;
-      document.querySelectorAll('[data-filter]').forEach((x) => x.classList.toggle('active', x === b));
-      renderSongs();
+      setFilter(b.dataset.filter);
     }));
+  $('song-search').addEventListener('input', (e) => { query = e.target.value; renderSongs(); });
+  initManage();
+  initEdit();
   document.querySelectorAll('.overlay [data-close]').forEach((b) =>
     b.addEventListener('click', () => { b.closest('.overlay').hidden = true; }));
   document.querySelectorAll('#song-dialog, #import-dialog').forEach((o) =>
@@ -68,26 +72,56 @@ function starsHtml(n) {
   return `<span class="mini-stars" aria-label="${n} estrellas">${[1, 2, 3].map((i) => `<span class="${i <= n ? '' : 'off'}">★</span>`).join('')}</span>`;
 }
 
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll('[data-filter]').forEach((x) => x.classList.toggle('active', x.dataset.filter === f));
+  if (f !== 'mine') setManage(false);
+  renderSongs();
+}
+
 export function renderSongs() {
   const order = { facil: 0, media: 1, dificil: 2 };
+  const searching = query.trim().length > 0;
+  // Con texto en el buscador se busca en todas las canciones (incluidas e importadas)
   const list = allSongs()
-    .filter((s) => filter === 'all' || (filter === 'mine' ? s.imported : s.difficulty === filter && !s.imported))
+    .filter((s) => (searching && !manage)
+      ? matchesSearch(s, query)
+      : (filter === 'all' || (filter === 'mine' ? s.imported : s.difficulty === filter && !s.imported)) && matchesSearch(s, query))
     .sort((a, b) => (a.imported ? 1 : 0) - (b.imported ? 1 : 0) || order[a.difficulty] - order[b.difficulty]);
   const grid = $('song-grid');
+  const imported = allSongs().filter((s) => s.imported).length;
+  $('manage-bar').hidden = filter !== 'mine' || !imported;
+  // Limpiar selección de canciones que ya no existen
+  [...picked].forEach((id) => { if (!allSongs().some((s) => s.id === id)) picked.delete(id); });
+  updateManageTools();
+  document.getElementById('results-note')?.remove();
+  if (searching) {
+    const note = document.createElement('p');
+    note.id = 'results-note';
+    note.className = 'results-note';
+    note.textContent = list.length
+      ? `${list.length} ${list.length === 1 ? 'canción encontrada' : 'canciones encontradas'}${manage ? ' en Mis canciones' : ' en todas las canciones'}`
+      : '';
+    grid.parentNode.insertBefore(note, grid);
+  }
   if (!list.length) {
-    grid.innerHTML = filter === 'mine'
-      ? `<div class="empty">
+    grid.innerHTML = searching
+      ? `<p class="empty">No hay canciones que coincidan con «${esc(query)}».</p>`
+      : filter === 'mine'
+        ? `<div class="empty">
           <p>Aún no has importado canciones.</p>
           <p>Puedes subir <b>archivos MIDI</b> (.mid) o un <b>.zip</b> con archivos MIDI dentro. Puedes elegir varios a la vez.</p>
           <button class="primary-btn" onclick="document.getElementById('midi-file').click()">📂 Importar canciones</button>
         </div>`
-      : '<p class="empty">No hay canciones aquí.</p>';
+        : '<p class="empty">No hay canciones aquí.</p>';
     return;
   }
   grid.innerHTML = list.map((s) => {
     const d = DIFFICULTIES[s.difficulty] || DIFFICULTIES.media;
     const p = songProgress(s.id);
-    return `<button class="song-card" data-id="${esc(s.id)}">
+    const on = picked.has(s.id);
+    return `<button class="song-card${manage && on ? ' selected' : ''}" data-id="${esc(s.id)}" ${manage ? `aria-pressed="${on}"` : ''}>
+      ${manage ? `<span class="s-check" aria-hidden="true">${on ? '✓' : ''}</span>` : ''}
       <span class="s-icon">${esc(s.icon || '🎵')}</span>
       <span>
         <span class="s-title">${esc(s.title)}</span>
@@ -95,7 +129,77 @@ export function renderSongs() {
       </span>
     </button>`;
   }).join('');
-  grid.querySelectorAll('.song-card').forEach((c) => c.addEventListener('click', () => openSong(c.dataset.id)));
+  grid.querySelectorAll('.song-card').forEach((c) => c.addEventListener('click', () => {
+    if (!manage) { openSong(c.dataset.id); return; }
+    const id = c.dataset.id;
+    if (picked.has(id)) picked.delete(id); else picked.add(id);
+    renderSongs();
+  }));
+}
+
+// ---------- Gestión de "Mis canciones": selección y borrado en lote ----------
+function initManage() {
+  $('manage-toggle').addEventListener('click', () => setManage(!manage));
+  $('manage-all').addEventListener('click', () => {
+    allSongs().filter((s) => s.imported && matchesSearch(s, query)).forEach((s) => picked.add(s.id));
+    renderSongs();
+  });
+  $('manage-none').addEventListener('click', () => { picked.clear(); renderSongs(); });
+  $('manage-delete').addEventListener('click', () => {
+    if (!picked.size) return;
+    $('manage-confirm-text').textContent = picked.size === 1 ? '¿Borrar 1 canción?' : `¿Borrar ${picked.size} canciones?`;
+    $('manage-confirm').hidden = false;
+    $('manage-tools').hidden = true;
+  });
+  $('manage-no').addEventListener('click', () => { $('manage-confirm').hidden = true; $('manage-tools').hidden = false; });
+  $('manage-yes').addEventListener('click', () => {
+    const n = picked.size;
+    removeImported([...picked]);
+    picked.clear();
+    $('manage-confirm').hidden = true;
+    setManage(false);
+    showBatchStatus(n === 1 ? '🗑️ 1 canción borrada.' : `🗑️ ${n} canciones borradas.`);
+  });
+}
+
+function setManage(on) {
+  manage = on;
+  if (!on) picked.clear();
+  $('manage-toggle').textContent = on ? '✕ Terminar' : '☑️ Seleccionar';
+  $('manage-tools').hidden = !on;
+  $('manage-confirm').hidden = true;
+  renderSongs();
+}
+
+function updateManageTools() {
+  $('manage-delete').disabled = picked.size === 0;
+  $('manage-delete').textContent = `🗑️ Borrar (${picked.size})`;
+}
+
+// ---------- Editar una canción importada ----------
+function initEdit() {
+  $('sd-edit-category').innerHTML = Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('sd-edit').addEventListener('click', () => {
+    if (!selected?.imported) return;
+    $('sd-edit-title').value = selected.title;
+    $('sd-edit-category').value = selected.category in CATEGORIES ? selected.category : 'personalizadas';
+    $('sd-edit-difficulty').value = selected.difficulty;
+    $('sd-edit-form').hidden = false;
+    $('sd-edit-title').focus();
+  });
+  $('sd-edit-cancel').addEventListener('click', () => { $('sd-edit-form').hidden = true; });
+  $('sd-edit-save').addEventListener('click', () => {
+    if (!selected?.imported) return;
+    const patch = {
+      title: $('sd-edit-title').value.trim().slice(0, 60) || selected.title,
+      category: $('sd-edit-category').value,
+      difficulty: $('sd-edit-difficulty').value,
+    };
+    updateImported(selected.id, patch);
+    const id = selected.id;
+    renderSongs();
+    openSong(id);
+  });
 }
 
 function openSong(id) {
@@ -129,6 +233,8 @@ function openSong(id) {
   $('sd-loop').checked = false;
   $('sd-loop-range').hidden = true;
   $('sd-delete').hidden = !s.imported;
+  $('sd-edit').hidden = !s.imported;
+  $('sd-edit-form').hidden = true;
   $('sd-delete').dataset.confirm = '';
   $('sd-delete').textContent = 'Borrar';
   choice = { mode: p.completed ? 'rhythm' : 'learn', speed: settings.speed };

@@ -63,6 +63,25 @@
         <button class="chip" data-filter="dificil">Difícil</button>
         <button class="chip" data-filter="mine">Mis canciones</button>
       </div>
+      <div class="search-row">
+        <label class="search">
+          <span aria-hidden="true">🔎</span>
+          <input type="search" id="song-search" placeholder="Buscar canción, autor o categoría…" autocomplete="off" aria-label="Buscar canciones">
+        </label>
+      </div>
+      <div class="manage-bar" id="manage-bar" hidden>
+        <button class="pill-btn" id="manage-toggle">☑️ Seleccionar</button>
+        <span class="manage-tools" id="manage-tools" hidden>
+          <button class="pill-btn" id="manage-all">Todas</button>
+          <button class="pill-btn" id="manage-none">Ninguna</button>
+          <button class="danger-btn small" id="manage-delete" disabled>🗑️ Borrar (0)</button>
+        </span>
+        <span class="confirm inline" id="manage-confirm" hidden>
+          <b id="manage-confirm-text"></b>
+          <button class="secondary-btn small-btn" id="manage-no">No</button>
+          <button class="danger-btn small" id="manage-yes">Sí, borrar</button>
+        </span>
+      </div>
       <div class="song-grid" id="song-grid"></div>
       <input type="file" id="midi-file" accept=".mid,.midi,.zip,audio/midi,audio/x-midi,application/zip" multiple hidden>
     </section>
@@ -243,6 +262,15 @@
         </div>
       </div>
       <p class="sd-info" id="sd-info"></p>
+      <form class="sd-edit" id="sd-edit-form" hidden onsubmit="return false">
+        <label class="field">Nombre<input type="text" id="sd-edit-title" maxlength="60"></label>
+        <label class="field">Categoría<select id="sd-edit-category"></select></label>
+        <label class="field">Dificultad<select id="sd-edit-difficulty"><option value="facil">Fácil</option><option value="media">Media</option><option value="dificil">Difícil</option></select></label>
+        <div class="row">
+          <button type="button" class="secondary-btn small-btn" id="sd-edit-cancel">Cancelar</button>
+          <button type="button" class="primary-btn small-btn" id="sd-edit-save">Guardar cambios</button>
+        </div>
+      </form>
       <dl class="sd-meta" id="sd-meta"></dl>
       <h4>¿Cómo quieres tocar?</h4>
       <div class="mode-pick" id="sd-modes"></div>
@@ -261,6 +289,7 @@
       </div>
       <div class="row">
         <button class="danger-btn small" id="sd-delete" hidden>Borrar</button>
+        <button class="secondary-btn small-btn" id="sd-edit" hidden>✏️ Editar</button>
         <button class="primary-btn" id="sd-play">▶ ¡A tocar!</button>
       </div>
     </div>

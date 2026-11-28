@@ -45,8 +45,27 @@ export function addImported(song) {
   return saveImported(list);
 }
 
-export function removeImported(id) {
-  saveImported(loadImported().filter((s) => s.id !== id));
+/** Borra una o varias canciones importadas (id o lista de ids). */
+export function removeImported(ids) {
+  const set = new Set([].concat(ids));
+  saveImported(loadImported().filter((s) => !set.has(s.id)));
+}
+
+/** Cambia datos de una canción importada (título, categoría, dificultad…). */
+export function updateImported(id, patch) {
+  return saveImported(loadImported().map((s) => (s.id === id ? { ...s, ...patch } : s)));
+}
+
+/** Quita tildes y mayúsculas para buscar ("cancion" encuentra "Canción"). */
+export const normalize = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** ¿La canción coincide con la búsqueda? Busca en título, autor, categoría, dificultad y procedencia. */
+export function matchesSearch(song, query) {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const text = normalize([song.title, song.author, CATEGORIES[song.category], song.category,
+    DIFFICULTIES[song.difficulty]?.label, song.source, song.imported ? 'importada mis canciones' : ''].join(' '));
+  return words.every((w) => text.includes(w));
 }
 
 /** Duración aproximada en segundos. */
