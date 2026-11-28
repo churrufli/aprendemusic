@@ -5,7 +5,7 @@ import { onInput, enableKeyboard, enableMidi, onMidiState } from './core/input.j
 import { settings, progress } from './core/storage.js';
 import { loadLibrary } from './core/library.js';
 import { initSongs, renderSongs } from './ui/songs.js';
-import { initPlay, startFree, leavePlay } from './ui/play.js';
+import { initPlay, startFree, leavePlay, exitPlay } from './ui/play.js';
 import { initLessons, renderLessonList, LESSONS } from './ui/lessons.js';
 import { initSettings, renderSettings } from './ui/settings.js';
 import { renderMedals } from './ui/medals.js';
@@ -23,6 +23,8 @@ export function go(name) {
   const free = name === 'free';
   if (free) name = 'play';
   if (current === 'play') leavePlay();
+  // Al cambiar de pantalla, ningún diálogo debe quedar abierto (por ejemplo, la ficha de la canción)
+  document.querySelectorAll('#song-dialog, #import-dialog').forEach((o) => { o.hidden = true; });
   screens.get(current)?.classList.remove('active');
   current = name;
   screens.get(name).classList.add('active');
@@ -72,7 +74,35 @@ onInput((evt) => {
   }
 });
 
+// ---------- Botón «atrás» del móvil y del navegador ----------
+// Mantenemos siempre una entrada extra en el historial: así el botón atrás nos avisa a nosotros
+// y lo usamos para cerrar diálogos o volver a la pantalla anterior, en vez de salir de la app.
+function initBackButton() {
+  history.replaceState({ musiqueo: 'base' }, '');
+  history.pushState({ musiqueo: 'app' }, '');
+  window.addEventListener('popstate', () => {
+    if (handleBack()) history.pushState({ musiqueo: 'app' }, '');
+    else history.back(); // en el inicio: salir de la app como siempre
+  });
+}
+
+/** Lo mismo que haría el botón ← de la pantalla. Devuelve false si estamos en el inicio. */
+function handleBack() {
+  const open = ['menu', 'song-dialog', 'import-dialog'].map((id) => document.getElementById(id)).find((el) => el && !el.hidden);
+  if (open) {
+    open.hidden = true;
+    document.getElementById('menu-backdrop').hidden = true;
+    return true;
+  }
+  if (current === 'play') { exitPlay(); return true; }
+  if (current === 'results') { go('songs'); return true; }
+  if (current === 'lessons' && !document.getElementById('lesson').hidden) { renderLessonList(); return true; }
+  if (current !== 'home') { go('home'); return true; }
+  return false;
+}
+
 async function main() {
+  initBackButton();
   setVolume(settings.volume);
   setMuted(settings.muted);
   enableKeyboard();

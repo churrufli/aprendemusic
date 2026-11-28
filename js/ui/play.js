@@ -183,7 +183,8 @@ function setPaused(p) {
   if (p) allNotesOff();
 }
 
-function exitPlay() {
+/** Sale de la partida: de una canción vuelve a la lista de canciones; del Modo Libre, al inicio. */
+export function exitPlay() {
   const wasFree = !!free;
   leavePlay();
   go(wasFree ? 'home' : 'songs');
