@@ -171,6 +171,11 @@ function updateOverlay() {
   }
 }
 
+/** Pausa la partida si hay una en curso (por ejemplo, al abrir el menú). */
+export function pauseIfPlaying() {
+  if (game && !game.done && !game.paused) setPaused(true);
+}
+
 function setPaused(p) {
   if (!game || game.done) return;
   game.paused = p;

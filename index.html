@@ -15,6 +15,16 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <!-- Menú general (todas las pantallas) -->
+  <button class="menu-btn" id="menu-btn" aria-label="Menú" aria-haspopup="true" aria-expanded="false">☰</button>
+  <div class="menu-backdrop" id="menu-backdrop" hidden></div>
+  <nav class="menu" id="menu" hidden aria-label="Menú">
+    <button id="menu-install"><span>📲</span>Instalar la app</button>
+    <p class="menu-hint" id="menu-install-hint" hidden></p>
+    <button id="menu-fullscreen"><span>⛶</span><b id="menu-fullscreen-label">Pantalla completa</b></button>
+    <button id="menu-settings"><span>⚙️</span>Ajustes</button>
+    <button id="menu-home"><span>🏠</span>Volver al inicio</button>
+  </nav>
   <div id="app">
 
     <!-- INICIO -->

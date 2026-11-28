@@ -10,6 +10,7 @@ import { initLessons, renderLessonList, LESSONS } from './ui/lessons.js';
 import { initSettings, renderSettings } from './ui/settings.js';
 import { renderMedals } from './ui/medals.js';
 import { initInstrumentPickers } from './ui/instrument-picker.js';
+import { initMenu } from './ui/menu.js';
 
 const screens = new Map([...document.querySelectorAll('.screen')].map((s) => [s.dataset.screen, s]));
 let current = 'home';
@@ -25,6 +26,7 @@ export function go(name) {
   screens.get(current)?.classList.remove('active');
   current = name;
   screens.get(name).classList.add('active');
+  document.body.classList.toggle('playing', name === 'play');
   handler = null;
   if (name === 'songs') renderSongs();
   if (name === 'lessons') renderLessonList();
@@ -76,6 +78,7 @@ async function main() {
   enableKeyboard();
   initSettings();
   initInstrumentPickers();
+  initMenu();
   initPlay();
   initLessons();
   try {
