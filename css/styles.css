@@ -278,3 +278,13 @@ body.playing .menu-btn { top: calc(8px + env(safe-area-inset-top)); right: calc(
 .menu button span { width: 28px; text-align: center; font-size: 1.3rem; }
 .menu-hint { margin: 0 8px 8px; padding: 10px 12px; background: #f8fafc; border-radius: 12px; color: var(--muted); font-weight: 700; font-size: 0.92rem; max-width: 260px; }
 @media (max-height: 500px) { .play-title span { display: none; } }
+
+/* ---------- Lista de pistas al importar ---------- */
+.track-list { display: flex; flex-direction: column; gap: 6px; max-height: 230px; overflow-y: auto; border: 2px solid var(--line); border-radius: 12px; padding: 6px; }
+.track-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; font-weight: 700; }
+.track-row.on { background: #eef2ff; }
+.track-row input { width: 22px; height: 22px; accent-color: var(--primary); flex: none; }
+.track-row .t-name { flex: 1; min-width: 0; }
+.track-row .t-name small { display: block; color: var(--muted); font-weight: 600; }
+.track-row .icon-btn { width: 40px; height: 40px; font-size: 1rem; box-shadow: none; background: #f1f5f9; }
+#imp-preview { margin-top: 10px; }

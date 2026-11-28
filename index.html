@@ -273,7 +273,10 @@
       <h3 id="imp-title">Importar canción</h3>
       <p class="muted">La canción se guarda solo en este navegador. No se sube a ningún sitio.</p>
       <label class="field">Nombre<input type="text" id="imp-name" maxlength="60"></label>
-      <label class="field">Pista de la melodía<select id="imp-track"></select></label>
+      <div class="field">Pistas de la melodía
+        <p class="hint">Hemos marcado las que parecen la melodía. Muchas canciones la reparten entre varias pistas: puedes marcar más de una. Pulsa ▶ para escuchar una pista.</p>
+        <div class="track-list" id="imp-tracks"></div>
+      </div>
       <div class="field">Transponer (semitonos)
         <div class="stepper">
           <button type="button" class="icon-btn" id="imp-tdown">−</button>
@@ -286,6 +289,11 @@
         <span>Simplificar (solo la nota más aguda de cada acorde)</span>
         <input type="checkbox" id="imp-simplify" checked>
       </label>
+      <label class="setting switch compact">
+        <span>Que quepa en el teclado (máximo 3 octavas)</span>
+        <input type="checkbox" id="imp-fit" checked>
+      </label>
+      <button type="button" class="pill-btn" id="imp-preview">▶ Escuchar cómo queda</button>
       <p class="hint" id="imp-summary"></p>
       <p class="error" id="imp-error" hidden></p>
       <div class="row">

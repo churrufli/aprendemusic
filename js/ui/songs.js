@@ -4,7 +4,8 @@ import { allSongs, DIFFICULTIES, CATEGORIES, songDuration, addImported, removeIm
 import { songProgress, settings, progress, saveProgress } from '../core/storage.js';
 import { MODES } from '../core/game.js';
 import { barCount, keyboardRange, noteToMidi } from '../core/music.js';
-import { describeTracks, guessMelodyTrack, autoTranspose, convertTrack } from '../core/midi-convert.js';
+import { describeTracks, guessMelodyTracks, autoTranspose, convertTrack } from '../core/midi-convert.js';
+import { noteOn, noteOff, initAudio } from '../core/audio.js';
 import { startGame } from './play.js';
 
 const $ = (id) => document.getElementById(id);
@@ -180,24 +181,39 @@ function initImport() {
     $('imp-error').hidden = true;
     $('imp-save').disabled = false;
     $('imp-name').value = (parsed.header.name || file.name.replace(/\.midi?$/i, '')).slice(0, 60);
-    $('imp-track').innerHTML = tracks
-      .map((t) => `<option value="${t.index}">${esc(t.name)}${t.instrument ? ' · ' + esc(t.instrument) : ''} (${t.count} notas)</option>`)
+    const suggested = guessMelodyTracks(parsed, tracks);
+    $('imp-tracks').innerHTML = tracks
+      .sort((x, y) => (suggested.includes(y.index) ? 1 : 0) - (suggested.includes(x.index) ? 1 : 0) || x.index - y.index)
+      .map((t) => `<label class="track-row${suggested.includes(t.index) ? ' on' : ''}">
+          <input type="checkbox" value="${t.index}" ${suggested.includes(t.index) ? 'checked' : ''}>
+          <span class="t-name">${esc(t.name)}${suggested.includes(t.index) ? ' ⭐' : ''}<small>${esc(t.instrument || 'Instrumento')} · ${t.count} notas</small></span>
+          <button type="button" class="icon-btn" data-preview="${t.index}" aria-label="Escuchar esta pista">▶</button>
+        </label>`)
       .join('');
-    $('imp-track').value = guessMelodyTrack(tracks);
     autoFit();
     $('import-dialog').hidden = false;
   });
-  $('imp-track').addEventListener('change', autoFit);
+  $('imp-tracks').addEventListener('change', (e) => {
+    e.target.closest('.track-row')?.classList.toggle('on', e.target.checked);
+    autoFit();
+  });
+  $('imp-tracks').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-preview]');
+    if (!b) return;
+    e.preventDefault();
+    preview(convertTrack(parsed, [Number(b.dataset.preview)], { transpose, simplify: true, fit: $('imp-fit').checked }));
+  });
+  $('imp-preview').addEventListener('click', () => preview(currentSong()));
   $('imp-simplify').addEventListener('change', updateSummary);
+  $('imp-fit').addEventListener('change', updateSummary);
+  document.querySelectorAll('#import-dialog [data-close]').forEach((b) => b.addEventListener('click', stopPreview));
   $('imp-auto').addEventListener('click', autoFit);
   $('imp-tdown').addEventListener('click', () => { transpose -= 1; updateSummary(); });
   $('imp-tup').addEventListener('click', () => { transpose += 1; updateSummary(); });
   $('imp-save').addEventListener('click', () => {
-    const song = convertTrack(parsed, Number($('imp-track').value), {
-      title: $('imp-name').value.trim() || 'Mi canción',
-      transpose,
-      simplify: $('imp-simplify').checked,
-    });
+    if (!selectedTracks().length) return;
+    stopPreview();
+    const song = currentSong($('imp-name').value.trim() || 'Mi canción');
     if (!addImported(song)) {
       showImportError('No queda espacio en el navegador. Borra alguna canción importada y vuelve a probar.');
       return;
@@ -248,12 +264,15 @@ async function importBatch(files) {
       const midi = new Midi(entry.data);
       const tracks = describeTracks(midi);
       if (!tracks.length) throw new Error('sin notas');
-      const track = tracks.some((t) => t.index === meta.track) ? meta.track : guessMelodyTrack(tracks);
-      const transpose = Number.isFinite(meta.transpose) ? meta.transpose : autoTranspose(midi.tracks[track].notes.map((n) => n.midi));
+      // "track" del manifiesto puede ser un número o una lista; si no, la app elige las pistas de melodía
+      const wanted = [].concat(meta.track ?? []).filter((i) => tracks.some((t) => t.index === i));
+      const track = wanted.length ? wanted : guessMelodyTracks(midi, tracks);
+      const transpose = Number.isFinite(meta.transpose) ? meta.transpose : autoTranspose(track.flatMap((i) => midi.tracks[i].notes.map((n) => n.midi)));
       const song = convertTrack(midi, track, {
         title: meta.title || entry.name.replace(/\.midi?$/i, '').replace(/[_-]+/g, ' '),
         transpose,
         simplify: meta.simplify !== false,
+        fit: meta.fit !== false,
       });
       song.id += '-' + ok.length;
       if (meta.category) song.category = meta.category;
@@ -311,7 +330,7 @@ function showImportError(msg) {
   $('imp-error').textContent = msg;
   $('imp-error').hidden = false;
   $('imp-save').disabled = true;
-  $('imp-track').innerHTML = '';
+  $('imp-tracks').innerHTML = '';
   $('imp-summary').textContent = '';
   $('import-dialog').hidden = false;
 }
@@ -330,20 +349,57 @@ function loadMidiLib() {
   });
 }
 
+function selectedTracks() {
+  return [...$('imp-tracks').querySelectorAll('input:checked')].map((i) => Number(i.value));
+}
+
+function currentSong(title) {
+  return convertTrack(parsed, selectedTracks(), {
+    title, transpose, simplify: $('imp-simplify').checked, fit: $('imp-fit').checked,
+  });
+}
+
 function autoFit() {
   if (!parsed) return;
-  const t = parsed.tracks[Number($('imp-track').value)];
-  transpose = autoTranspose(t.notes.map((n) => n.midi));
+  const sel = selectedTracks();
+  transpose = autoTranspose(sel.flatMap((i) => parsed.tracks[i].notes.map((n) => n.midi)));
   updateSummary();
 }
 
 function updateSummary() {
   if (!parsed) return;
   $('imp-transpose').textContent = (transpose > 0 ? '+' : '') + transpose;
-  const song = convertTrack(parsed, Number($('imp-track').value), { transpose, simplify: $('imp-simplify').checked });
+  const sel = selectedTracks();
+  $('imp-save').disabled = !sel.length;
+  if (!sel.length) {
+    $('imp-summary').textContent = 'Marca al menos una pista.';
+    return;
+  }
+  const song = currentSong();
   const midis = song.notes.map((n) => noteToMidi(n.p));
   const r = keyboardRange(midis, 1, 8);
-  const tempo = song.tempo;
-  $('imp-summary').textContent = `${song.notes.length} notas · ${tempo} pulsos/min · necesita ${r.octaves} ${r.octaves === 1 ? 'octava' : 'octavas'} de teclado` +
-    (r.octaves > 3 ? '. Es muy amplia: activa «Simplificar» o transpórtala.' : '.');
+  $('imp-summary').textContent = `${song.notes.length} notas · ${song.tempo} pulsos/min · necesita ${r.octaves} ${r.octaves === 1 ? 'octava' : 'octavas'} de teclado` +
+    (r.octaves > 3 ? '. Es muy amplia: activa «Que quepa en el teclado».' : '.');
+}
+
+// ---------- Escuchar antes de guardar ----------
+let previewTimers = [];
+
+function stopPreview() {
+  previewTimers.forEach(clearTimeout);
+  previewTimers = [];
+}
+
+/** Toca los primeros 15 segundos de la canción convertida. */
+function preview(song) {
+  stopPreview();
+  initAudio();
+  const spb = 60 / song.tempo;
+  song.notes.forEach((n) => {
+    const at = n.t * spb;
+    if (at > 15) return;
+    const m = noteToMidi(n.p);
+    previewTimers.push(setTimeout(() => noteOn(m, 0.7), at * 1000));
+    previewTimers.push(setTimeout(() => noteOff(m), (at + Math.min(n.d * spb, 1.5)) * 1000));
+  });
 }

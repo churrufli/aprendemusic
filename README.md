@@ -128,7 +128,7 @@ Opcionalmente, el `.zip` puede incluir un archivo `musiqueo-pack.json` con los d
 }
 ```
 
-Todos los campos menos `file` son opcionales. Si faltan, la app elige sola la pista de melodía (la más aguda), transpone la canción para que quepa en el teclado y deja solo la nota más aguda de los acordes. Los packs son personales: no los subas al repositorio (el `.gitignore` ya ignora `.mid` y `.zip`).
+Todos los campos menos `file` son opcionales (`track` puede ser un número o una lista de pistas, y `"fit": false` desactiva el encaje en 3 octavas). Si faltan, la app elige sola las pistas de melodía (descarta percusión, bajos, efectos y acompañamientos, y une las pistas que se reparten la melodía), la transpone, la encaja en 3 octavas y deja solo la nota más aguda de los acordes. Los packs son personales: no los subas al repositorio (el `.gitignore` ya ignora `.mid` y `.zip`).
 
 ## Estructura del proyecto
 
