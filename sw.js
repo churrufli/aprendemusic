@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // Cambia VERSION cuando publiques cambios para que los dispositivos descarguen la versión nueva.
-const VERSION = 'musiqueo-v7';
+const VERSION = 'musiqueo-v8';
 
 const FILES = [
   './',
@@ -39,6 +39,7 @@ const FILES = [
   'songs/jingle-bells.json',
   'songs/estrellita-acordes.json',
   'songs/para-elisa.json',
+  'songs/bach-preludio-do.json',
   'vendor/tonejs-midi/Midi.js',
   'vendor/fonts/nunito-latin-400-normal.woff2',
   'vendor/fonts/nunito-latin-700-normal.woff2',
