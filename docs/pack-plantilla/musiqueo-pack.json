@@ -1,0 +1,21 @@
+{
+  "name": "Mi pack de canciones",
+  "songs": [
+    {
+      "file": "mi-cancion.mid",
+      "title": "Mi canción",
+      "author": "Autor de la canción",
+      "category": "videojuegos",
+      "difficulty": "media",
+      "icon": "🍄",
+      "track": 0,
+      "transpose": 0,
+      "simplify": true
+    },
+    {
+      "file": "otra-cancion.mid",
+      "title": "Otra canción",
+      "category": "personalizadas"
+    }
+  ]
+}

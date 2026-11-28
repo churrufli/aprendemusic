@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Musiqueo · Aprende piano jugando</title>
+  <meta name="description" content="Aplicación gratuita y libre para que niños y niñas aprendan piano con notas que caen.">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div id="app">
+
+    <!-- INICIO -->
+    <section class="screen active" data-screen="home">
+      <div class="home">
+        <div class="logo" aria-hidden="true">
+          <span style="--c:#ef4444"></span><span style="--c:#f97316"></span><span style="--c:#eab308"></span><span style="--c:#22c55e"></span><span style="--c:#3b82f6"></span><span style="--c:#4f46e5"></span><span style="--c:#9333ea"></span>
+        </div>
+        <h1>Musiqueo</h1>
+        <p class="tagline">Aprende piano jugando</p>
+        <div id="first-time" class="banner" hidden>
+          ¿Es tu primera vez? Empieza por las <button class="link" data-go="lessons">lecciones</button>: son muy cortas.
+        </div>
+        <nav class="home-grid">
+          <button class="big-btn" data-go="songs" style="--c:#4f46e5"><span class="ico">🎹</span>Tocar canciones</button>
+          <button class="big-btn" data-go="free" style="--c:#22c55e"><span class="ico">🎨</span>Modo libre</button>
+          <button class="big-btn" data-go="lessons" style="--c:#f97316"><span class="ico">🎓</span>Lecciones</button>
+          <button class="big-btn" data-go="medals" style="--c:#eab308"><span class="ico">🏅</span>Mis medallas</button>
+        </nav>
+        <button class="ghost-btn" data-go="settings">⚙️ Ajustes</button>
+        <p class="footnote">Gratis, sin anuncios y sin registro. Tu progreso se guarda solo en este dispositivo.</p>
+      </div>
+    </section>
+
+    <!-- ELEGIR CANCIÓN -->
+    <section class="screen" data-screen="songs">
+      <header class="topbar">
+        <button class="icon-btn" data-go="home" aria-label="Volver">←</button>
+        <h2>Elige una canción</h2>
+        <button class="pill-btn" id="import-btn" title="Puedes elegir varios .mid o un pack .zip">📂 Importar MIDI</button>
+      </header>
+      <div class="filters" role="tablist">
+        <button class="chip active" data-filter="all">Todas</button>
+        <button class="chip" data-filter="facil">Fácil</button>
+        <button class="chip" data-filter="media">Media</button>
+        <button class="chip" data-filter="dificil">Difícil</button>
+        <button class="chip" data-filter="mine">Mis canciones</button>
+      </div>
+      <div class="song-grid" id="song-grid"></div>
+      <input type="file" id="midi-file" accept=".mid,.midi,.zip,audio/midi,audio/x-midi,application/zip" multiple hidden>
+    </section>
+
+    <!-- JUGAR -->
+    <section class="screen" data-screen="play">
+      <header class="topbar play-bar">
+        <button class="icon-btn" id="play-back" aria-label="Salir">←</button>
+        <div class="play-title">
+          <strong id="play-song-title"></strong>
+          <span id="play-mode-label"></span>
+        </div>
+        <div class="hud" id="hud">
+          <span class="hud-item"><small>Puntos</small><b id="hud-score">0</b></span>
+          <span class="hud-item"><small>Racha</small><b id="hud-combo">0</b></span>
+        </div>
+        <div class="free-tools" id="free-tools" hidden>
+          <button class="icon-btn" id="oct-down" aria-label="Bajar octava">−</button>
+          <span id="oct-label">Octava</span>
+          <button class="icon-btn" id="oct-up" aria-label="Subir octava">+</button>
+        </div>
+        <button class="icon-btn" id="pause-btn" aria-label="Pausa">⏸</button>
+      </header>
+      <div class="stage-wrap">
+        <canvas id="stage"></canvas>
+        <canvas id="staff" class="staff" hidden></canvas>
+        <div class="countdown" id="countdown" hidden></div>
+        <div class="lap" id="lap" hidden></div>
+        <div class="midi-toast" id="midi-toast" hidden></div>
+      </div>
+      <div class="overlay" id="pause-overlay" hidden>
+        <div class="card center">
+          <h3>Pausa</h3>
+          <button class="primary-btn" id="resume-btn">▶ Continuar</button>
+          <button class="secondary-btn" id="restart-btn">↺ Empezar de nuevo</button>
+          <button class="secondary-btn" id="quit-btn">Salir</button>
+        </div>
+      </div>
+      <div class="rotate-hint" id="rotate-hint">
+        <div>📱↻</div>
+        <p>Gira el dispositivo para tener más teclas.</p>
+        <button class="secondary-btn" id="rotate-dismiss">Seguir así</button>
+      </div>
+    </section>
+
+    <!-- RESULTADOS -->
+    <section class="screen" data-screen="results">
+      <div class="results card">
+        <h2 id="res-title">¡Canción terminada!</h2>
+        <div class="stars" id="res-stars"></div>
+        <p class="res-record" id="res-record" hidden>🏆 ¡Nuevo récord!</p>
+        <div class="res-stats" id="res-stats"></div>
+        <div class="res-worst" id="res-worst"></div>
+        <p class="tip" id="res-tip"></p>
+        <div class="res-medals" id="res-medals"></div>
+        <div class="row">
+          <button class="secondary-btn" id="res-songs">Elegir otra</button>
+          <button class="primary-btn" id="res-again">↺ Otra vez</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LECCIONES -->
+    <section class="screen" data-screen="lessons">
+      <header class="topbar">
+        <button class="icon-btn" data-go="home" aria-label="Volver">←</button>
+        <h2>Lecciones</h2>
+        <span></span>
+      </header>
+      <div class="lesson-list" id="lesson-list"></div>
+      <div class="lesson" id="lesson" hidden>
+        <div class="lesson-progress" id="lesson-dots"></div>
+        <h3 id="lesson-title"></h3>
+        <p id="lesson-text"></p>
+        <div class="mini-piano" id="mini-piano"></div>
+        <p class="lesson-feedback" id="lesson-feedback"></p>
+        <div class="row">
+          <button class="secondary-btn" id="lesson-prev">← Atrás</button>
+          <button class="primary-btn" id="lesson-next">Siguiente →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEDALLAS -->
+    <section class="screen" data-screen="medals">
+      <header class="topbar">
+        <button class="icon-btn" data-go="home" aria-label="Volver">←</button>
+        <h2>Mis medallas</h2>
+        <span></span>
+      </header>
+      <p class="summary" id="medal-summary"></p>
+      <div class="medal-grid" id="medal-grid"></div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="screen" data-screen="settings">
+      <header class="topbar">
+        <button class="icon-btn" data-go="home" aria-label="Volver">←</button>
+        <h2>Ajustes</h2>
+        <span></span>
+      </header>
+      <form class="settings card" id="settings-form" onsubmit="return false">
+        <label class="setting">
+          <span>🔊 Volumen</span>
+          <input type="range" min="0" max="1" step="0.05" name="volume">
+        </label>
+        <label class="setting switch">
+          <span>🔇 Silenciar</span>
+          <input type="checkbox" name="muted">
+        </label>
+        <div class="setting">
+          <span>🔤 Nombres de las notas</span>
+          <div class="segmented" data-name="noteNames">
+            <button type="button" data-value="none">Ninguno</button>
+            <button type="button" data-value="solfege">Do Re Mi</button>
+            <button type="button" data-value="letters">C D E</button>
+          </div>
+        </div>
+        <div class="setting">
+          <span>🐢 Velocidad inicial</span>
+          <div class="segmented" data-name="speed">
+            <button type="button" data-value="0.5">50 %</button>
+            <button type="button" data-value="0.75">75 %</button>
+            <button type="button" data-value="1">100 %</button>
+          </div>
+        </div>
+        <label class="setting switch">
+          <span>⌨️ Letras del teclado en las teclas</span>
+          <input type="checkbox" name="showKeyLetters">
+        </label>
+        <label class="setting switch">
+          <span>🎼 Pentagrama</span>
+          <input type="checkbox" name="showStaff">
+        </label>
+        <label class="setting switch">
+          <span>⏱️ Metrónomo</span>
+          <input type="checkbox" name="metronome">
+        </label>
+        <div class="setting column">
+          <span>🎹 Piano MIDI</span>
+          <p class="hint" id="midi-status">Comprobando…</p>
+        </div>
+        <div class="setting column">
+          <span>⌨️ Tocar con el teclado del ordenador</span>
+          <p class="hint">Teclas blancas: A S D F G H J K L Ñ · Teclas negras: W E T Y U O P · Z y X cambian de octava.</p>
+        </div>
+        <div class="setting column danger">
+          <span>🗑️ Borrar mi progreso</span>
+          <button type="button" class="secondary-btn" id="reset-progress">Borrar progreso</button>
+          <div class="confirm" id="reset-confirm" hidden>
+            <p>¿Seguro? Se borrarán estrellas, medallas y lecciones.</p>
+            <button type="button" class="secondary-btn" id="reset-no">No</button>
+            <button type="button" class="danger-btn" id="reset-yes">Sí, borrar</button>
+          </div>
+        </div>
+      </form>
+      <p class="footnote">Musiqueo es software libre. Sin anuncios, sin registro y sin recogida de datos.</p>
+    </section>
+  </div>
+
+  <!-- Detalle de canción -->
+  <div class="overlay" id="song-dialog" hidden>
+    <div class="card dialog" role="dialog" aria-modal="true" aria-labelledby="sd-title">
+      <button class="icon-btn close" data-close aria-label="Cerrar">✕</button>
+      <div class="sd-head">
+        <span class="sd-icon" id="sd-icon"></span>
+        <div>
+          <h3 id="sd-title"></h3>
+          <p class="muted" id="sd-author"></p>
+        </div>
+      </div>
+      <p class="sd-info" id="sd-info"></p>
+      <dl class="sd-meta" id="sd-meta"></dl>
+      <h4>¿Cómo quieres tocar?</h4>
+      <div class="mode-pick" id="sd-modes"></div>
+      <h4>Velocidad</h4>
+      <div class="segmented" id="sd-speed">
+        <button type="button" data-value="0.5">🐢 50 %</button>
+        <button type="button" data-value="0.75">🐇 75 %</button>
+        <button type="button" data-value="1">🚀 100 %</button>
+      </div>
+      <label class="setting switch compact">
+        <span>🔁 Practicar solo un fragmento</span>
+        <input type="checkbox" id="sd-loop">
+      </label>
+      <div class="loop-range" id="sd-loop-range" hidden>
+        Compases del <input type="number" id="sd-from" min="1" value="1"> al <input type="number" id="sd-to" min="1" value="2">
+      </div>
+      <div class="row">
+        <button class="danger-btn small" id="sd-delete" hidden>Borrar</button>
+        <button class="primary-btn" id="sd-play">▶ ¡A tocar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Importar MIDI -->
+  <div class="overlay" id="import-dialog" hidden>
+    <div class="card dialog" role="dialog" aria-modal="true" aria-labelledby="imp-title">
+      <button class="icon-btn close" data-close aria-label="Cerrar">✕</button>
+      <h3 id="imp-title">Importar canción MIDI</h3>
+      <p class="muted">La canción se guarda solo en este navegador. No se sube a ningún sitio.</p>
+      <label class="field">Nombre<input type="text" id="imp-name" maxlength="60"></label>
+      <label class="field">Pista de la melodía<select id="imp-track"></select></label>
+      <div class="field">Transponer (semitonos)
+        <div class="stepper">
+          <button type="button" class="icon-btn" id="imp-tdown">−</button>
+          <output id="imp-transpose">0</output>
+          <button type="button" class="icon-btn" id="imp-tup">+</button>
+          <button type="button" class="pill-btn" id="imp-auto">Ajustar al teclado</button>
+        </div>
+      </div>
+      <label class="setting switch compact">
+        <span>Simplificar (solo la nota más aguda de cada acorde)</span>
+        <input type="checkbox" id="imp-simplify" checked>
+      </label>
+      <p class="hint" id="imp-summary"></p>
+      <p class="error" id="imp-error" hidden></p>
+      <div class="row">
+        <button class="secondary-btn" data-close>Cancelar</button>
+        <button class="primary-btn" id="imp-save">Guardar canción</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>Musiqueo necesita JavaScript para funcionar.</noscript>
+</body>
+</html>

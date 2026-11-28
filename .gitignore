@@ -1,0 +1,30 @@
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Dependencias y builds (por si en el futuro se añade Capacitor u otras herramientas)
+node_modules/
+dist/
+_site/
+www/
+android/
+ios/
+*.apk
+*.aab
+
+# Archivos MIDI o packs personales: nunca se suben al repositorio
+*.mid
+*.midi
+packs/
+*.zip
+
+# Variables de entorno y claves
+.env
+.env.*
+*.keystore
